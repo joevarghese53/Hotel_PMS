@@ -1,0 +1,16 @@
+.reports { padding: 24px; display: grid; gap: 16px; }
+.header { display: flex; align-items: center; justify-content: space-between; }
+.filters .filters-grid { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpis .kpi { padding: 12px; display: grid; gap: 6px; text-align: center; }
+.kpis .kpi .label { color: #666; font-size: 12px; }
+.kpis .kpi .value { font-size: 20px; font-weight: 600; }
+.grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.table-wrapper { overflow: auto; }
+.revenue-grid, .guest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chips { margin-top: 8px; }
+
+@media (max-width: 1200px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+}

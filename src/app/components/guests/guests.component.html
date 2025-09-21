@@ -1,0 +1,213 @@
+<div class="guests-container">
+  <div class="guests-header">
+    <h1>Guest Management</h1>
+    <div class="header-actions">
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search guests</mat-label>
+        <input matInput placeholder="Name, email, or phone" (input)="search.set($any($event.target).value)" />
+      </mat-form-field>
+      <button mat-raised-button color="primary" (click)="onAdd()" [disabled]="showForm()">
+        <mat-icon>add</mat-icon>
+        Add Guest
+      </button>
+    </div>
+  </div>
+
+  @if (showForm()) {
+  <mat-card class="guest-form-card">
+    <mat-card-header>
+      <mat-card-title>{{ editing() ? 'Edit Guest' : 'Add Guest' }}</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <form [formGroup]="form" (ngSubmit)="onSave()" class="guest-form">
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>First Name</mat-label>
+            <input matInput formControlName="firstName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Last Name</mat-label>
+            <input matInput formControlName="lastName" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Email</mat-label>
+            <input matInput formControlName="email" type="email" />
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Phone</mat-label>
+            <input matInput formControlName="phone" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Loyalty Tier</mat-label>
+            <mat-select formControlName="loyaltyTier">
+              <mat-option [value]="'bronze'">Bronze</mat-option>
+              <mat-option [value]="'silver'">Silver</mat-option>
+              <mat-option [value]="'gold'">Gold</mat-option>
+              <mat-option [value]="'platinum'">Platinum</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div formGroupName="address" class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Street</mat-label>
+            <input matInput formControlName="street" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>City</mat-label>
+            <input matInput formControlName="city" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>State</mat-label>
+            <input matInput formControlName="state" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Country</mat-label>
+            <input matInput formControlName="country" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Postal Code</mat-label>
+            <input matInput formControlName="postalCode" />
+          </mat-form-field>
+        </div>
+
+        <div class="form-actions">
+          <button mat-button type="button" (click)="onCancel()">Cancel</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid">
+            {{ editing() ? 'Update' : 'Add Guest' }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+  }
+
+  <mat-card class="guests-list-card">
+    <mat-card-header>
+      <mat-card-title>Guests</mat-card-title>
+      <mat-card-subtitle>{{ filteredGuests().length }} result(s)</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      @if (isLoading()) {
+        <div class="loading-container">
+          <mat-spinner diameter="40"></mat-spinner>
+          <p>Loading guests...</p>
+        </div>
+      } @else {
+        @if (filteredGuests().length > 0) {
+          <div class="table-container">
+          <table mat-table [dataSource]="filteredGuests()" class="guests-table">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Name</th>
+              <td mat-cell *matCellDef="let g">{{ fullName(g) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Email</th>
+              <td mat-cell *matCellDef="let g">{{ g.email }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="phone">
+              <th mat-header-cell *matHeaderCellDef>Phone</th>
+              <td mat-cell *matCellDef="let g">{{ g.phone }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="tier">
+              <th mat-header-cell *matHeaderCellDef>Tier</th>
+              <td mat-cell *matCellDef="let g">{{ g.loyaltyTier | titlecase }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="spent">
+              <th mat-header-cell *matHeaderCellDef>Total Spent</th>
+              <td mat-cell *matCellDef="let g">{{ formatCurrency(g.totalSpent) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="stays">
+              <th mat-header-cell *matHeaderCellDef>Stays</th>
+              <td mat-cell *matCellDef="let g">{{ g.totalStays }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let g">
+                <div class="action-buttons">
+                  <button mat-icon-button (click)="onViewDetails(g)" matTooltip="View Details">
+                    <mat-icon>info</mat-icon>
+                  </button>
+                  <button mat-icon-button (click)="onEdit(g)" matTooltip="Edit">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="onDelete(g)" matTooltip="Delete">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+          </div>
+        } @else {
+          <div class="no-data">
+            <mat-icon class="no-icon">people</mat-icon>
+            <h3>No guests found</h3>
+            <button mat-raised-button color="primary" (click)="onAdd()">
+              <mat-icon>add</mat-icon>
+              Add First Guest
+            </button>
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+
+  @if (selected()) {
+  <mat-card class="guest-details-card">
+    <mat-card-header>
+      <mat-card-title>Guest Details — {{ fullName(selected()!) }}</mat-card-title>
+      <mat-card-subtitle>
+        <mat-chip>{{ selected()!.loyaltyTier | titlecase }}</mat-chip>
+      </mat-card-subtitle>
+      <span class="spacer"></span>
+      <button mat-icon-button (click)="onCloseDetails()" matTooltip="Close">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="details-grid">
+        <section>
+          <h3>Reservation History</h3>
+          <mat-list>
+            @for (r of history()?.reservations ?? []; track r.id) {
+            <mat-list-item>
+              <div matListItemTitle>{{ r.confirmationNumber }} — {{ r.status | titlecase }}</div>
+              <div matListItemLine>{{ r.checkIn | date:'MMM d' }} → {{ r.checkOut | date:'MMM d, y' }}</div>
+              <div matListItemLine>Room: {{ roomLabelFromSummary(r) }}</div>
+              <div matListItemMeta>{{ formatCurrency(r.totalAmount) }}</div>
+            </mat-list-item>
+            }
+            @if ((history()?.reservations?.length ?? 0) === 0) {
+              <mat-list-item>No reservations yet</mat-list-item>
+            }
+          </mat-list>
+        </section>
+        <section>
+          <h3>Loyalty Benefits</h3>
+          <div class="benefits">
+            <mat-chip *ngFor="let b of benefits()">{{ b }}</mat-chip>
+          </div>
+          <div class="stats">
+            <div><strong>Total stays:</strong> {{ history()?.totalStays || 0 }}</div>
+            <div><strong>Total nights:</strong> {{ history()?.totalNights || 0 }}</div>
+            <div><strong>Total spent:</strong> {{ formatCurrency(history()?.totalSpent || 0) }}</div>
+          </div>
+        </section>
+      </div>
+    </mat-card-content>
+  </mat-card>
+  }
+</div>

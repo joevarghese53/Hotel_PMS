@@ -1,0 +1,21 @@
+.housekeeping { padding: 24px; display: grid; gap: 16px; }
+.header { display: flex; align-items: center; justify-content: space-between; }
+.filters .filters-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 12px; }
+.form-card .task-form { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; align-items: end; }
+.form-card .task-form .notes { grid-column: 1 / -1; }
+.list-card .table-wrapper { overflow: auto; }
+
+mat-chip.low { background: #00fff2; }
+mat-chip.medium { background: #0095ff; }
+mat-chip.high { background: #ff9d00; }
+mat-chip.urgent { background: #ff0026; }
+
+mat-chip.pending { background: #ff0000; }
+mat-chip.in_progress { background: #008cff; }
+mat-chip.completed { background: #00ff08; }
+mat-chip.cancelled { background: #ff0000; }
+
+@media (max-width: 1200px) {
+  .filters .filters-grid { grid-template-columns: 1fr 1fr; }
+  .form-card .task-form { grid-template-columns: 1fr 1fr; }
+}

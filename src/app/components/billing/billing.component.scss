@@ -1,0 +1,26 @@
+.billing { padding: 24px; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.content { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.table-wrapper { overflow: auto; }
+.line-items { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.line-items th, .line-items td { border-bottom: 1px solid #eee; padding: 8px; text-align: left; }
+.add-line { display: grid; grid-template-columns: 2fr 0.7fr 1fr 1fr auto; gap: 12px; align-items: center; margin-top: 12px; }
+.payments { list-style: none; padding: 0; margin: 0; }
+.payments li { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #eee; }
+.payment-form { display: grid; grid-template-columns: 1fr 1fr 2fr auto; gap: 12px; align-items: end; margin-top: 12px; }
+.meta { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.mat-mdc-card { overflow: hidden;}
+.mat-mdc-card-title { font-size: 1.25rem; font-weight: 500; padding: 16px; border-bottom: 1px solid #eee; }
+
+mat-chip.draft { background: #ff0000; }
+mat-chip.sent { background: #008cff; }
+mat-chip.paid { background: #00ff08; }
+mat-chip.overdue { background: #ff0019; }
+mat-chip.cancelled { background: #ff0000; }
+
+.create-card { margin-bottom: 16px; }
+.create-form { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 12px; align-items: end; }
+
+@media (max-width: 1200px) {
+  .content { grid-template-columns: 1fr; }
+}
