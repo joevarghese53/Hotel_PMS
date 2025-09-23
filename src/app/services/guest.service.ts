@@ -201,24 +201,24 @@ export class GuestService {
     };
   }
 
-  updateLoyaltyTier(guestId: string): void {
-    const guest = this.getGuestById(guestId);
-    if (!guest) return;
+  // updateLoyaltyTier(guestId: string): void {
+  //   const guest = this.getGuestById(guestId);
+  //   if (!guest) return;
 
-    let newTier: LoyaltyTier = LoyaltyTier.BRONZE;
+  //   let newTier: LoyaltyTier = LoyaltyTier.BRONZE;
 
-    if (guest.totalSpent >= 10000) {
-      newTier = LoyaltyTier.PLATINUM;
-    } else if (guest.totalSpent >= 5000) {
-      newTier = LoyaltyTier.GOLD;
-    } else if (guest.totalSpent >= 2000) {
-      newTier = LoyaltyTier.SILVER;
-    }
+  //   if (guest.totalSpent >= 10000) {
+  //     newTier = LoyaltyTier.PLATINUM;
+  //   } else if (guest.totalSpent >= 5000) {
+  //     newTier = LoyaltyTier.GOLD;
+  //   } else if (guest.totalSpent >= 2000) {
+  //     newTier = LoyaltyTier.SILVER;
+  //   }
 
-    if (newTier !== guest.loyaltyTier) {
-      this.updateGuest(guestId, { loyaltyTier: newTier });
-    }
-  }
+  //   if (newTier !== guest.loyaltyTier) {
+  //     this.updateGuest(guestId, { loyaltyTier: newTier });
+  //   }
+  // }
 
   getLoyaltyTierBenefits(tier: LoyaltyTier): string[] {
     const benefits: Record<LoyaltyTier, string[]> = {
@@ -255,24 +255,24 @@ export class GuestService {
     return benefits[tier];
   }
 
-  getGuestStatistics(): { totalGuests: number; newGuests: number; returningGuests: number; averageSpent: number } {
-    const guests = this.guests();
-    const totalGuests = guests.length;
-    const newGuests = guests.filter(guest => {
-      const createdDate = new Date(guest.createdAt);
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-      return createdDate >= thirtyDaysAgo;
-    }).length;
-    const returningGuests = guests.filter(guest => guest.totalStays > 1).length;
-    const averageSpent = totalGuests > 0 
-      ? guests.reduce((sum, guest) => sum + guest.totalSpent, 0) / totalGuests 
-      : 0;
+  // getGuestStatistics(): { totalGuests: number; newGuests: number; returningGuests: number; averageSpent: number } {
+  //   const guests = this.guests();
+  //   const totalGuests = guests.length;
+  //   const newGuests = guests.filter(guest => {
+  //     const createdDate = new Date(guest.createdAt);
+  //     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  //     return createdDate >= thirtyDaysAgo;
+  //   }).length;
+  //   const returningGuests = guests.filter(guest => guest.totalStays > 1).length;
+  //   const averageSpent = totalGuests > 0 
+  //     ? guests.reduce((sum, guest) => sum + guest.totalSpent, 0) / totalGuests 
+  //     : 0;
 
-    return {
-      totalGuests,
-      newGuests,
-      returningGuests,
-      averageSpent
-    };
-  }
+  //   return {
+  //     totalGuests,
+  //     newGuests,
+  //     returningGuests,
+  //     averageSpent
+  //   };
+  // }
 }

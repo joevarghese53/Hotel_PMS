@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
           <mat-card-title>System Settings</mat-card-title>
         </mat-card-header>
         <mat-card-content>
-          <p>User management, system configuration, and preferences will be implemented here.</p>
+          <p>User management, system configuration, and preferences can be implemented here.</p>
           <button mat-raised-button color="primary">
             <mat-icon>settings</mat-icon>
             Configure

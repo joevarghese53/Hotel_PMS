@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, Validators, ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,6 +10,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth.service';
+import { LoginForm } from '../../models';
+
 
 @Component({
   selector: 'app-login',
@@ -25,10 +27,10 @@ import { AuthService } from '../../services/auth.service';
     MatProgressSpinnerModule
   ],
   templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+  styleUrls: ['./login.component.scss']
 })
 export class LoginComponent {
-  public loginForm: FormGroup;
+  public loginForm: FormGroup<LoginForm>;
   public isLoading = signal(false);
   public hidePassword = signal(true);
 
@@ -38,23 +40,24 @@ export class LoginComponent {
     private router: Router,
     private snackBar: MatSnackBar
   ) {
-    this.loginForm = this.formBuilder.group({
-      username: ['', [Validators.required, Validators.minLength(3)]],
-      password: ['', [Validators.required, Validators.minLength(6)]]
+    this.loginForm = this.formBuilder.group<LoginForm>({
+      username: this.formBuilder.nonNullable.control('', {
+        validators: [Validators.required, Validators.minLength(3)]
+      }),
+      password: this.formBuilder.nonNullable.control('', {
+        validators: [Validators.required, Validators.minLength(6)]
+      })
     });
   }
 
   public onSubmit(): void {
     if (this.loginForm.valid) {
       this.isLoading.set(true);
-      
-      const credentials = {
-        username: this.loginForm.value.username,
-        password: this.loginForm.value.password
-      };
+
+      const credentials = this.loginForm.getRawValue();
 
       this.authService.login(credentials).subscribe({
-        next: (response) => {
+        next: () => {
           this.isLoading.set(false);
           this.snackBar.open('Login successful!', 'Close', {
             duration: 3000,
@@ -63,7 +66,7 @@ export class LoginComponent {
           });
           this.router.navigate(['/dashboard']);
         },
-        error: (error) => {
+        error: () => {
           this.isLoading.set(false);
           this.snackBar.open('Login failed. Please check your credentials.', 'Close', {
             duration: 5000,
@@ -82,13 +85,12 @@ export class LoginComponent {
   }
 
   private markFormGroupTouched(): void {
-    Object.keys(this.loginForm.controls).forEach(key => {
-      const control = this.loginForm.get(key);
-      control?.markAsTouched();
+    Object.values(this.loginForm.controls).forEach(control => {
+      control.markAsTouched();
     });
   }
 
-  public getErrorMessage(fieldName: string): string {
+  public getErrorMessage(fieldName: keyof LoginForm): string {
     const control = this.loginForm.get(fieldName);
     if (control?.hasError('required')) {
       return `${fieldName.charAt(0).toUpperCase() + fieldName.slice(1)} is required`;

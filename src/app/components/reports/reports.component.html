@@ -41,86 +41,115 @@
   </mat-card>
 
   @if (metrics()) {
-    <mat-card class="kpi"><div class="label">Today Occupancy</div><div class="value">{{ metrics()?.todayOccupancy | number:'1.0-0' }}%</div></mat-card>
-    <mat-card class="kpi"><div class="label">Today Revenue</div><div class="value">{{ formatCurrency(metrics()?.todayRevenue || 0) }}</div></mat-card>
-    <mat-card class="kpi"><div class="label">Upcoming Check-ins</div><div class="value">{{ metrics()?.upcomingCheckIns }}</div></mat-card>
-    <mat-card class="kpi"><div class="label">Upcoming Check-outs</div><div class="value">{{ metrics()?.upcomingCheckOuts }}</div></mat-card>
-    <mat-card class="kpi"><div class="label">Maintenance Issues</div><div class="value">{{ metrics()?.maintenanceIssues }}</div></mat-card>
-    <mat-card class="kpi"><div class="label">Pending Tasks</div><div class="value">{{ metrics()?.pendingTasks }}</div></mat-card>
-    <mat-card class="kpi"><div class="label">Monthly Revenue</div><div class="value">{{ formatCurrency(metrics()?.monthlyRevenue || 0) }}</div></mat-card>
-    <mat-card class="kpi"><div class="label">Monthly Occupancy</div><div class="value">{{ metrics()?.monthlyOccupancy | number:'1.0-0' }}%</div></mat-card>
+  <div class="metrics">
+    <div style="width: 60%; display: flex; flex-direction: column; gap: 10px;">
+      <mat-card class="kpi">
+        <div class="label">Today Occupancy</div>
+        <div class="value">{{ metrics()?.todayOccupancy | number:'1.0-0' }}%</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Today Revenue</div>
+        <div class="value">{{ formatCurrency(metrics()?.todayRevenue || 0) }}</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Upcoming Check-ins</div>
+        <div class="value">{{ metrics()?.upcomingCheckIns }}</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Upcoming Check-outs</div>
+        <div class="value">{{ metrics()?.upcomingCheckOuts }}</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Maintenance Issues</div>
+        <div class="value">{{ metrics()?.maintenanceIssues }}</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Pending Tasks</div>
+        <div class="value">{{ metrics()?.pendingTasks }}</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Monthly Revenue</div>
+        <div class="value">{{ formatCurrency(metrics()?.monthlyRevenue || 0) }}</div>
+      </mat-card>
+      <mat-card class="kpi">
+        <div class="label">Monthly Occupancy</div>
+        <div class="value">{{ metrics()?.monthlyOccupancy | number:'1.0-0' }}%</div>
+      </mat-card>
+    </div>
+    <div style="width: 100%;">
+      <mat-card>
+        <mat-card-title>Occupancy</mat-card-title>
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="occupancy()" class="mat-elevation-z1">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let r">{{ r.date | date:'mediumDate' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="occupancyRate">
+              <th mat-header-cell *matHeaderCellDef>Occ %</th>
+              <td mat-cell *matCellDef="let r">{{ r.occupancyRate | number:'1.0-0' }}%</td>
+            </ng-container>
+            <ng-container matColumnDef="revenue">
+              <th mat-header-cell *matHeaderCellDef>Revenue From Rent</th>
+              <td mat-cell *matCellDef="let r">{{ formatCurrency(r.revenue) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="adr">
+              <th mat-header-cell *matHeaderCellDef>ADR</th>
+              <td mat-cell *matCellDef="let r">{{ formatCurrency(r.averageDailyRate) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="revpar">
+              <th mat-header-cell *matHeaderCellDef>RevPAR</th>
+              <td mat-cell *matCellDef="let r">{{ formatCurrency(r.revenuePerAvailableRoom) }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedOccColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedOccColumns"></tr>
+          </table>
+        </div>
+        <div class="actions">
+          <button mat-stroked-button (click)="exportOccupancy()">
+            <mat-icon>download</mat-icon>
+            Export
+          </button>
+        </div>
+      </mat-card>
+    </div>
+  </div>
   }
 
-  <div class="grid">
-    <mat-card>
-      <mat-card-title>Occupancy</mat-card-title>
-      <div class="table-wrapper">
-        <table mat-table [dataSource]="occupancy()" class="mat-elevation-z1">
-          <ng-container matColumnDef="date">
-            <th mat-header-cell *matHeaderCellDef>Date</th>
-            <td mat-cell *matCellDef="let r">{{ r.date | date:'mediumDate' }}</td>
-          </ng-container>
-          <ng-container matColumnDef="occupancyRate">
-            <th mat-header-cell *matHeaderCellDef>Occ %</th>
-            <td mat-cell *matCellDef="let r">{{ r.occupancyRate | number:'1.0-0' }}%</td>
-          </ng-container>
-          <ng-container matColumnDef="revenue">
-            <th mat-header-cell *matHeaderCellDef>Revenue From Rent</th>
-            <td mat-cell *matCellDef="let r">{{ formatCurrency(r.revenue) }}</td>
-          </ng-container>
-          <ng-container matColumnDef="adr">
-            <th mat-header-cell *matHeaderCellDef>ADR</th>
-            <td mat-cell *matCellDef="let r">{{ formatCurrency(r.averageDailyRate) }}</td>
-          </ng-container>
-          <ng-container matColumnDef="revpar">
-            <th mat-header-cell *matHeaderCellDef>RevPAR</th>
-            <td mat-cell *matCellDef="let r">{{ formatCurrency(r.revenuePerAvailableRoom) }}</td>
-          </ng-container>
-          <tr mat-header-row *matHeaderRowDef="displayedOccColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedOccColumns"></tr>
-        </table>
-      </div>
-      <div class="actions">
-        <button mat-stroked-button (click)="exportOccupancy()">
-          <mat-icon>download</mat-icon>
-          Export
-        </button>
-      </div>
-    </mat-card>
-
+  <div class="bottom-section">
     @if (revenue()) {
-      <mat-card-title>Revenue</mat-card-title>
-      <div class="revenue-grid">
-        <div><span>Total:</span> <strong>{{ formatCurrency(revenue()?.totalRevenue || 0) }}</strong></div>
-        <div><span>Room:</span> <strong>{{ formatCurrency(revenue()?.roomRevenue || 0) }}</strong></div>
-        <div><span>Service:</span> <strong>{{ formatCurrency(revenue()?.serviceRevenue || 0) }}</strong></div>
-        <div><span>Tax:</span> <strong>{{ formatCurrency(revenue()?.taxAmount || 0) }}</strong></div>
-        <div><span>Net:</span> <strong>{{ formatCurrency(revenue()?.netRevenue || 0) }}</strong></div>
-      </div>
-      <div class="chips">
-        <mat-chip-set>
-          @for (k of (paymentBreakdown() | keyvalue); track k.key) {
-            <mat-chip [matTooltip]="k.key">{{ k.key }}: {{ formatCurrency(k.value) }}</mat-chip>
-          }
-        </mat-chip-set>
-      </div>
+    <mat-card-title>Revenue</mat-card-title>
+    <div class="revenue-grid">
+      <div><span>Total:</span> <strong>{{ formatCurrency(revenue()?.totalRevenue || 0) }}</strong></div>
+      <div><span>Room:</span> <strong>{{ formatCurrency(revenue()?.roomRevenue || 0) }}</strong></div>
+      <div><span>Service:</span> <strong>{{ formatCurrency(revenue()?.serviceRevenue || 0) }}</strong></div>
+      <div><span>Tax:</span> <strong>{{ formatCurrency(revenue()?.taxAmount || 0) }}</strong></div>
+      <div><span>Net:</span> <strong>{{ formatCurrency(revenue()?.netRevenue || 0) }}</strong></div>
+    </div>
+    <div class="chips">
+      <mat-chip-set>
+        @for (k of (paymentBreakdown() | keyvalue); track k.key) {
+        <mat-chip [matTooltip]="k.key">{{ k.key }}: {{ formatCurrency(k.value) }}</mat-chip>
+        }
+      </mat-chip-set>
+    </div>
     }
 
     @if (guests()) {
-      <mat-card-title>Guests</mat-card-title>
-      <div class="guest-grid">
-        <div><span>Total Guests:</span> <strong>{{ guests()?.totalGuests }}</strong></div>
-        <div><span>New Guests:</span> <strong>{{ guests()?.newGuests }}</strong></div>
-        <div><span>Returning Guests:</span> <strong>{{ guests()?.returningGuests }}</strong></div>
-        <div><span>Avg. Length of Stay:</span> <strong>{{ guests()?.averageLengthOfStay | number:'1.1-1' }}</strong></div>
-      </div>
-      <div class="chips">
-        <mat-chip-set>
-          @for (k of (guests()?.loyaltyTierDistribution | keyvalue); track k.key) {
-            <mat-chip>{{ k.key }}: {{ k.value }}</mat-chip>
-          }
-        </mat-chip-set>
-      </div>
+    <mat-card-title>Guests</mat-card-title>
+    <div class="guest-grid">
+      <div><span>Total Guests:</span> <strong>{{ guests()?.totalGuests }}</strong></div>
+      <div><span>New Guests:</span> <strong>{{ guests()?.newGuests }}</strong></div>
+      <div><span>Returning Guests:</span> <strong>{{ guests()?.returningGuests }}</strong></div>
+      <div><span>Avg. Length of Stay:</span> <strong>{{ guests()?.averageLengthOfStay | number:'1.1-1' }}</strong></div>
+    </div>
+    <div class="chips">
+      <mat-chip-set>
+        @for (k of (guests()?.loyaltyTierDistribution | keyvalue); track k.key) {
+        <mat-chip>{{ k.key }}: {{ k.value }}</mat-chip>
+        }
+      </mat-chip-set>
+    </div>
     }
   </div>
 </div>

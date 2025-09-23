@@ -1,12 +1,12 @@
 import { Injectable, signal } from '@angular/core';
 import { Observable, BehaviorSubject } from 'rxjs';
-import { 
-  Reservation, 
-  ReservationRequest, 
-  ReservationStatus, 
+import {
+  Reservation,
+  ReservationRequest,
+  ReservationStatus,
   ReservationSummary,
   AvailabilityRequest,
-  RoomAvailability 
+  RoomAvailability
 } from '../models';
 import { RoomStatus } from '../models';
 import { StorageService } from './storage.service';
@@ -61,10 +61,10 @@ export class ReservationService {
     return this.reservations().filter(reservation => {
       const checkIn = new Date(reservation.checkIn);
       const checkOut = new Date(reservation.checkOut);
-      
+
       return (checkIn >= startDate && checkIn <= endDate) ||
-             (checkOut >= startDate && checkOut <= endDate) ||
-             (checkIn <= startDate && checkOut >= endDate);
+        (checkOut >= startDate && checkOut <= endDate) ||
+        (checkIn <= startDate && checkOut >= endDate);
     });
   }
 
@@ -72,15 +72,15 @@ export class ReservationService {
     return new Observable(observer => {
       const today = new Date();
       const futureDate = new Date(today.getTime() + (days * 24 * 60 * 60 * 1000));
-      
+
       const upcomingCheckIns = this.reservations().filter(reservation => {
         const checkIn = new Date(reservation.checkIn);
-        return checkIn >= today && 
-               checkIn <= futureDate && 
-               (reservation.status === ReservationStatus.CONFIRMED || 
-                reservation.status === ReservationStatus.PENDING);
+        return checkIn >= today &&
+          checkIn <= futureDate &&
+          (reservation.status === ReservationStatus.CONFIRMED ||
+            reservation.status === ReservationStatus.PENDING);
       });
-      
+
       observer.next(upcomingCheckIns);
       observer.complete();
     });
@@ -90,14 +90,14 @@ export class ReservationService {
     return new Observable(observer => {
       const today = new Date();
       const futureDate = new Date(today.getTime() + (days * 24 * 60 * 60 * 1000));
-      
+
       const upcomingCheckOuts = this.reservations().filter(reservation => {
         const checkOut = new Date(reservation.checkOut);
-        return checkOut >= today && 
-               checkOut <= futureDate && 
-               reservation.status === ReservationStatus.CHECKED_IN;
+        return checkOut >= today &&
+          checkOut <= futureDate &&
+          reservation.status === ReservationStatus.CHECKED_IN;
       });
-      
+
       observer.next(upcomingCheckOuts);
       observer.complete();
     });
@@ -165,7 +165,6 @@ export class ReservationService {
           this.storageService.setItem('reservations', reservations);
 
           // Update room status
-          this.roomService.updateRoomStatus(room.id, RoomStatus.OCCUPIED);
           this.roomService.updateRoomStatus(room.id, RoomStatus.OCCUPIED);
 
           observer.next(reservation);
@@ -245,7 +244,7 @@ export class ReservationService {
         return;
       }
 
-  // Re-check availability and price
+      // Re-check availability and price
       this.roomService.getAvailableRooms({
         checkIn: nextCheckIn,
         checkOut: nextCheckOut,
@@ -297,27 +296,26 @@ export class ReservationService {
 
       // Check if dates overlap
       return (requestCheckIn < checkOut && requestCheckOut > checkIn) &&
-             (reservation.status === ReservationStatus.CONFIRMED ||
-              reservation.status === ReservationStatus.CHECKED_IN);
+        (reservation.status === ReservationStatus.CONFIRMED ||
+          reservation.status === ReservationStatus.CHECKED_IN);
     });
 
     // If we have room type filter, check if any existing reservation uses that room type
-    if (request.roomTypeId) {
-      const roomsWithType = this.roomService.getRoomsByType(request.roomTypeId);
-      const roomIds = roomsWithType.map(room => room.id);
-      
-      return existingReservations.some(reservation => 
-        roomIds.includes(reservation.roomId)
-      );
-    }
 
-    return existingReservations.length > 0;
+    const roomsWithType = this.roomService.getRoomsByType(request.roomTypeId);
+    const roomIds = roomsWithType.map(room => room.id);
+
+    const bookedRoomsOfType = existingReservations.filter(reservation =>
+      roomIds.includes(reservation.roomId)
+    );
+
+    return bookedRoomsOfType.length >= roomsWithType.length;
   }
 
   updateReservationStatus(reservationId: string, status: ReservationStatus): void {
     const reservations = this.reservations();
     const reservationIndex = reservations.findIndex(reservation => reservation.id === reservationId);
-    
+
     if (reservationIndex !== -1) {
       const reservation = reservations[reservationIndex];
       reservations[reservationIndex] = {
@@ -342,7 +340,7 @@ export class ReservationService {
   cancelReservation(reservationId: string, reason?: string): void {
     const reservations = this.reservations();
     const reservationIndex = reservations.findIndex(reservation => reservation.id === reservationId);
-    
+
     if (reservationIndex !== -1) {
       const reservation = reservations[reservationIndex];
       reservations[reservationIndex] = {
@@ -353,8 +351,8 @@ export class ReservationService {
         updatedAt: new Date()
       };
 
-    // Update room status to available
-    this.roomService.updateRoomStatus(reservation.roomId, RoomStatus.AVAILABLE);
+      // Update room status to available
+      this.roomService.updateRoomStatus(reservation.roomId, RoomStatus.AVAILABLE);
 
       this.reservations.set([...reservations]);
       this.reservationsSubject.next([...reservations]);

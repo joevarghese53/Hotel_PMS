@@ -8,31 +8,31 @@
   </div>
 
   @if (showCreate()) {
-    <mat-card class="create-card">
-      <mat-card-title>Create Invoice</mat-card-title>
-      <mat-card-content>
-        <form [formGroup]="createForm" class="create-form" (ngSubmit)="onSubmitCreate()">
-          <mat-form-field appearance="outline">
-            <mat-label>Reservation</mat-label>
-            <mat-select formControlName="reservationId" required>
-              @for (r of reservations(); track r.id) {
-                <mat-option [value]="r.id">{{ reservationDates(r.id) }} — {{ guestName(r.guestId) }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Guest</mat-label>
-            <mat-select formControlName="guestId" required>
-              @for (g of guests(); track g.id) {
-                <mat-option [value]="g.id">{{ g.firstName }} {{ g.lastName }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <button mat-raised-button color="primary" type="submit">Create</button>
-          <button mat-button type="button" (click)="onCancelCreate()">Cancel</button>
-        </form>
-      </mat-card-content>
-    </mat-card>
+  <mat-card class="create-card">
+    <mat-card-title>Create Invoice</mat-card-title>
+    <mat-card-content>
+      <form [formGroup]="createForm" class="create-form" (ngSubmit)="onSubmitCreate()">
+        <mat-form-field appearance="outline">
+          <mat-label>Reservation</mat-label>
+          <mat-select formControlName="reservationId" required>
+            @for (r of reservations(); track r.id) {
+            <mat-option [value]="r.id">{{ reservationDates(r.id) }} — {{ guestName(r.guestId) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Guest</mat-label>
+          <mat-select formControlName="guestId" required>
+            @for (g of guests(); track g.id) {
+            <mat-option [value]="g.id">{{ g.firstName }} {{ g.lastName }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <button mat-raised-button color="primary" type="submit">Create</button>
+        <button mat-button type="button" (click)="onCancelCreate()">Cancel</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
   }
 
   <div class="content">
@@ -68,7 +68,8 @@
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let inv">
-                <button mat-icon-button matTooltip="View" (click)="onSelect(inv)"><mat-icon>visibility</mat-icon></button>
+                <button mat-icon-button matTooltip="View"
+                  (click)="onSelect(inv)"><mat-icon>visibility</mat-icon></button>
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
@@ -78,7 +79,8 @@
       </mat-card>
     </div>
 
-    <div class="details" *ngIf="selected() as sel">
+    @if (selected(); as sel) {
+    <div class="details">
       <mat-card>
         <mat-card-title>Invoice {{ sel.invoiceNumber }}</mat-card-title>
         <mat-card-subtitle>
@@ -90,29 +92,55 @@
               <h4>Line Items</h4>
               <table class="line-items">
                 <thead>
-                  <tr><th>Description</th><th>Qty</th><th>Unit</th><th>Total</th><th></th></tr>
+                  <tr>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Total</th>
+                    <th></th>
+                  </tr>
                 </thead>
                 <tbody>
                   @for (li of sel.lineItems; track li.id) {
-                    <tr>
-                      <td>{{ li.description }}</td>
-                      <td>{{ li.quantity }}</td>
-                      <td>{{ formatCurrency(li.unitPrice) }}</td>
-                      <td>{{ formatCurrency(li.totalPrice) }}</td>
-                      <td>
-                        <button mat-icon-button color="warn" (click)="onRemoveLine(li.id)" matTooltip="Remove">
-                          <mat-icon>delete</mat-icon>
-                        </button>
-                      </td>
-                    </tr>
+                  <tr>
+                    <td>{{ li.description }}</td>
+                    <td>{{ li.quantity }}</td>
+                    <td>{{ formatCurrency(li.unitPrice) }}</td>
+                    <td>{{ formatCurrency(li.totalPrice) }}</td>
+                    <td>
+                      <button mat-icon-button color="warn" (click)="onRemoveLine(li.id)" matTooltip="Remove">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </td>
+                  </tr>
                   }
                 </tbody>
                 <tfoot>
-                  <tr><td colspan="3">Subtotal</td><td>{{ formatCurrency(sel.subtotal) }}</td><td></td></tr>
-                  <tr><td colspan="3">Tax</td><td>{{ formatCurrency(sel.taxAmount) }}</td><td></td></tr>
-                  <tr><td colspan="3"><strong>Total</strong></td><td><strong>{{ formatCurrency(sel.totalAmount) }}</strong></td><td></td></tr>
-                  <tr><td colspan="3">Paid</td><td>{{ formatCurrency(sel.paidAmount) }}</td><td></td></tr>
-                  <tr><td colspan="3"><strong>Balance</strong></td><td><strong>{{ formatCurrency(sel.balance) }}</strong></td><td></td></tr>
+                  <tr>
+                    <td colspan="3">Subtotal</td>
+                    <td>{{ formatCurrency(sel.subtotal) }}</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">Tax</td>
+                    <td>{{ formatCurrency(sel.taxAmount) }}</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>Total</strong></td>
+                    <td><strong>{{ formatCurrency(sel.totalAmount) }}</strong></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">Paid</td>
+                    <td>{{ formatCurrency(sel.paidAmount) }}</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td colspan="3"><strong>Balance</strong></td>
+                    <td><strong>{{ formatCurrency(sel.balance) }}</strong></td>
+                    <td></td>
+                  </tr>
                 </tfoot>
               </table>
 
@@ -139,18 +167,20 @@
                     <mat-option value="discount">Discount</mat-option>
                   </mat-select>
                 </mat-form-field>
-                <button mat-stroked-button color="primary" (click)="onAddLine(desc.value, qty.valueAsNumber || 1, price.valueAsNumber || 0, cat.value)">Add line</button>
+                <button mat-stroked-button color="primary"
+                  (click)="onAddLine(desc.value, qty.valueAsNumber || 1, price.valueAsNumber || 0, cat.value)">Add
+                  line</button>
               </div>
             </div>
             <div>
               <h4>Payments</h4>
               <ul class="payments">
                 @for (p of sel.payments; track p.id) {
-                  <li>
-                    <span>{{ p.method }} • {{ p.status }}</span>
-                    <span>{{ formatCurrency(p.amount) }}</span>
-                    <span>{{ (p.processedAt | date:'short') }}</span>
-                  </li>
+                <li>
+                  <span>{{ p.method }} • {{ p.status }}</span>
+                  <span>{{ formatCurrency(p.amount) }}</span>
+                  <span>{{ (p.processedAt | date:'short') }}</span>
+                </li>
                 }
               </ul>
 
@@ -188,5 +218,7 @@
         </mat-card-content>
       </mat-card>
     </div>
+    }
+
   </div>
 </div>

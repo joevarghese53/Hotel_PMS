@@ -149,9 +149,9 @@ export class MainLayoutComponent implements OnInit {
     }
   }
 
-  public hasPermission(resource: string, action: string): boolean {
-    return this.authService.hasPermission(resource, action);
-  }
+  // public hasPermission(resource: string, action: string): boolean {
+  //   return this.authService.hasPermission(resource, action);
+  // }
 
   public getCurrentPageTitle(): string {
     const currentRoute = this.router.url;

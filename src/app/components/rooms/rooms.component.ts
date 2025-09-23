@@ -9,7 +9,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatChipsModule } from '@angular/material/chips';
-import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -31,7 +30,6 @@ import { Room, RoomType, RoomStatus } from '../../models';
     MatInputModule,
     MatSelectModule,
     MatChipsModule,
-    MatDialogModule,
     MatMenuModule,
     MatProgressSpinnerModule,
     MatTooltipModule
@@ -52,7 +50,6 @@ export class RoomsComponent implements OnInit {
   constructor(
     private roomService: RoomService,
     private formBuilder: FormBuilder,
-    private dialog: MatDialog,
     private snackBar: MatSnackBar
   ) {
     this.roomForm = this.createRoomForm();

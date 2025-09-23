@@ -32,8 +32,8 @@ import { DashboardMetrics, OccupancyReport, RevenueReport, GuestReport, PaymentM
     MatDatepickerModule,
     MatNativeDateModule,
     MatTableModule,
-  MatChipsModule,
-  MatTooltipModule,
+    MatChipsModule,
+    MatTooltipModule,
     MatSnackBarModule
   ],
   templateUrl: './reports.component.html',
@@ -88,6 +88,7 @@ export class ReportsComponent implements OnInit {
     this.reports.getGuestReport({ startDate, endDate, groupBy }).subscribe(rep => this.guests.set(rep));
     // Payment breakdown directly from billing service
     const breakdown = this.billing.getRevenueReport(startDate, endDate).paymentMethodBreakdown;
+    
     this.paymentBreakdown.set(breakdown as Record<string, number>);
   }
 

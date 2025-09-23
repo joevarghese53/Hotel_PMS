@@ -54,25 +54,25 @@ export class BillingService {
     return this.invoices$;
   }
 
-  getPayments(): Observable<Payment[]> {
-    return this.payments$;
-  }
+  // getPayments(): Observable<Payment[]> {
+  //   return this.payments$;
+  // }
 
   getInvoiceById(id: string): Invoice | undefined {
     return this.invoices().find(invoice => invoice.id === id);
   }
 
-  getInvoicesByReservation(reservationId: string): Invoice[] {
-    return this.invoices().filter(invoice => invoice.reservationId === reservationId);
-  }
+  // getInvoicesByReservation(reservationId: string): Invoice[] {
+  //   return this.invoices().filter(invoice => invoice.reservationId === reservationId);
+  // }
 
-  getInvoicesByGuest(guestId: string): Invoice[] {
-    return this.invoices().filter(invoice => invoice.guestId === guestId);
-  }
+  // getInvoicesByGuest(guestId: string): Invoice[] {
+  //   return this.invoices().filter(invoice => invoice.guestId === guestId);
+  // }
 
-  getPaymentsByInvoice(invoiceId: string): Payment[] {
-    return this.payments().filter(payment => payment.invoiceId === invoiceId);
-  }
+  // getPaymentsByInvoice(invoiceId: string): Payment[] {
+  //   return this.payments().filter(payment => payment.invoiceId === invoiceId);
+  // }
 
   createInvoice(reservationId: string, guestId: string, lineItems: any[]): Invoice {
     const invoiceNumber = this.generateInvoiceNumber();
@@ -170,19 +170,19 @@ export class BillingService {
     return `INV-${year}${month}${day}-${random}`;
   }
 
-  updateInvoiceStatus(invoiceId: string, status: InvoiceStatus): void {
-    const invoices = this.invoices();
-    const invoiceIndex = invoices.findIndex(invoice => invoice.id === invoiceId);
+  // updateInvoiceStatus(invoiceId: string, status: InvoiceStatus): void {
+  //   const invoices = this.invoices();
+  //   const invoiceIndex = invoices.findIndex(invoice => invoice.id === invoiceId);
     
-    if (invoiceIndex !== -1) {
-      invoices[invoiceIndex].status = status;
-      invoices[invoiceIndex].updatedAt = new Date();
+  //   if (invoiceIndex !== -1) {
+  //     invoices[invoiceIndex].status = status;
+  //     invoices[invoiceIndex].updatedAt = new Date();
       
-      this.invoices.set([...invoices]);
-      this.invoicesSubject.next([...invoices]);
-      this.storageService.setItem('invoices', invoices);
-    }
-  }
+  //     this.invoices.set([...invoices]);
+  //     this.invoicesSubject.next([...invoices]);
+  //     this.storageService.setItem('invoices', invoices);
+  //   }
+  // }
 
   processPayment(paymentRequest: PaymentRequest): Observable<Payment> {
     return new Observable(observer => {
@@ -244,63 +244,63 @@ export class BillingService {
     return 'TXN_' + Math.random().toString(36).substr(2, 9).toUpperCase() + '_' + Date.now();
   }
 
-  refundPayment(paymentId: string, amount: number, reason?: string): Observable<Payment> {
-    return new Observable(observer => {
-      setTimeout(() => {
-        const payment = this.payments().find(p => p.id === paymentId);
-        if (!payment) {
-          observer.error(new Error('Payment not found'));
-          return;
-        }
+  // refundPayment(paymentId: string, amount: number, reason?: string): Observable<Payment> {
+  //   return new Observable(observer => {
+  //     setTimeout(() => {
+  //       const payment = this.payments().find(p => p.id === paymentId);
+  //       if (!payment) {
+  //         observer.error(new Error('Payment not found'));
+  //         return;
+  //       }
 
-        if (amount > payment.amount) {
-          observer.error(new Error('Refund amount cannot exceed original payment amount'));
-          return;
-        }
+  //       if (amount > payment.amount) {
+  //         observer.error(new Error('Refund amount cannot exceed original payment amount'));
+  //         return;
+  //       }
 
-        const refund: Payment = {
-          id: this.storageService.generateId(),
-          invoiceId: payment.invoiceId,
-          amount: -amount, // Negative amount for refund
-          method: payment.method,
-          status: PaymentStatus.REFUNDED,
-          transactionId: this.generateTransactionId(),
-          processedAt: new Date(),
-          notes: `Refund for payment ${payment.id}. Reason: ${reason || 'No reason provided'}`,
-          createdAt: new Date()
-        };
+  //       const refund: Payment = {
+  //         id: this.storageService.generateId(),
+  //         invoiceId: payment.invoiceId,
+  //         amount: -amount, // Negative amount for refund
+  //         method: payment.method,
+  //         status: PaymentStatus.REFUNDED,
+  //         transactionId: this.generateTransactionId(),
+  //         processedAt: new Date(),
+  //         notes: `Refund for payment ${payment.id}. Reason: ${reason || 'No reason provided'}`,
+  //         createdAt: new Date()
+  //       };
 
-        // Update invoice balance
-        const invoice = this.getInvoiceById(payment.invoiceId);
-        if (invoice) {
-          const updatedInvoice = {
-            ...invoice,
-            paidAmount: invoice.paidAmount - amount,
-            balance: invoice.balance + amount,
-            status: InvoiceStatus.OVERDUE, // Mark as overdue after refund
-            payments: [...invoice.payments, refund],
-            updatedAt: new Date()
-          };
+  //       // Update invoice balance
+  //       const invoice = this.getInvoiceById(payment.invoiceId);
+  //       if (invoice) {
+  //         const updatedInvoice = {
+  //           ...invoice,
+  //           paidAmount: invoice.paidAmount - amount,
+  //           balance: invoice.balance + amount,
+  //           status: InvoiceStatus.OVERDUE, // Mark as overdue after refund
+  //           payments: [...invoice.payments, refund],
+  //           updatedAt: new Date()
+  //         };
 
-          const invoices = this.invoices().map(inv => 
-            inv.id === invoice.id ? updatedInvoice : inv
-          );
-          this.invoices.set(invoices);
-          this.invoicesSubject.next(invoices);
-          this.storageService.setItem('invoices', invoices);
-        }
+  //         const invoices = this.invoices().map(inv => 
+  //           inv.id === invoice.id ? updatedInvoice : inv
+  //         );
+  //         this.invoices.set(invoices);
+  //         this.invoicesSubject.next(invoices);
+  //         this.storageService.setItem('invoices', invoices);
+  //       }
 
-        // Add refund to payments list
-        const payments = [...this.payments(), refund];
-        this.payments.set(payments);
-        this.paymentsSubject.next(payments);
-        this.storageService.setItem('payments', payments);
+  //       // Add refund to payments list
+  //       const payments = [...this.payments(), refund];
+  //       this.payments.set(payments);
+  //       this.paymentsSubject.next(payments);
+  //       this.storageService.setItem('payments', payments);
 
-        observer.next(refund);
-        observer.complete();
-      }, 1000);
-    });
-  }
+  //       observer.next(refund);
+  //       observer.complete();
+  //     }, 1000);
+  //   });
+  // }
 
   getRevenueReport(startDate: Date, endDate: Date): { totalRevenue: number; paymentMethodBreakdown: Record<PaymentMethod, number> } {
     const payments = this.payments().filter(payment => {
@@ -318,21 +318,21 @@ export class BillingService {
     return { totalRevenue, paymentMethodBreakdown };
   }
 
-  getOutstandingInvoices(): Invoice[] {
-    return this.invoices().filter(invoice => 
-      invoice.status !== InvoiceStatus.PAID && 
-      invoice.status !== InvoiceStatus.CANCELLED &&
-      invoice.balance > 0
-    );
-  }
+  // getOutstandingInvoices(): Invoice[] {
+  //   return this.invoices().filter(invoice => 
+  //     invoice.status !== InvoiceStatus.PAID && 
+  //     invoice.status !== InvoiceStatus.CANCELLED &&
+  //     invoice.balance > 0
+  //   );
+  // }
 
-  getOverdueInvoices(): Invoice[] {
-    const today = new Date();
-    return this.invoices().filter(invoice => 
-      invoice.status === InvoiceStatus.OVERDUE ||
-      (invoice.dueDate < today && invoice.balance > 0)
-    );
-  }
+  // getOverdueInvoices(): Invoice[] {
+  //   const today = new Date();
+  //   return this.invoices().filter(invoice => 
+  //     invoice.status === InvoiceStatus.OVERDUE ||
+  //     (invoice.dueDate < today && invoice.balance > 0)
+  //   );
+  // }
 
   createLineItem(description: string, quantity: number, unitPrice: number, category: LineItemCategory, taxable: boolean = true) {
     return {

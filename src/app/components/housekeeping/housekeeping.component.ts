@@ -24,8 +24,8 @@ import { HousekeepingTask, TaskType, TaskStatus, Priority, Room, RoomStatus } fr
   standalone: true,
   imports: [
     CommonModule,
-  ReactiveFormsModule,
-  FormsModule,
+    ReactiveFormsModule,
+    FormsModule,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
@@ -102,7 +102,9 @@ export class HousekeepingComponent implements OnInit {
   private statusForTaskType(type: TaskType): RoomStatus | null {
     switch (type) {
       case TaskType.CLEANING:
+        return RoomStatus.CLEANING;
       case TaskType.DEEP_CLEAN:
+        return RoomStatus.CLEANING;
       case TaskType.SETUP:
         return RoomStatus.CLEANING;
       case TaskType.MAINTENANCE:
@@ -118,9 +120,12 @@ export class HousekeepingComponent implements OnInit {
     return r ? `#${r.number}` : '—';
   }
 
-  public onAdd(): void { this.showForm.set(true); this.taskForm.reset({
-    roomId: '', type: TaskType.CLEANING, priority: Priority.MEDIUM, scheduledFor: new Date(), assignedTo: '', notes: ''
-  }); }
+  public onAdd(): void {
+    this.showForm.set(true)
+    this.taskForm.reset({
+      roomId: '', type: TaskType.CLEANING, priority: Priority.MEDIUM, scheduledFor: new Date(), assignedTo: '', notes: ''
+    })
+  }
   public onCancelForm(): void { this.showForm.set(false); }
   public onSave(): void {
     if (this.taskForm.invalid) { this.snackBar.open('Fill all required fields', 'Close', { duration: 2500 }); return; }

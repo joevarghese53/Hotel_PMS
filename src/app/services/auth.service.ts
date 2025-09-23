@@ -7,8 +7,8 @@ import { StorageService } from './storage.service';
   providedIn: 'root'
 })
 export class AuthService {
-  private currentUserSubject = new BehaviorSubject<User | null>(null);
-  public currentUser$ = this.currentUserSubject.asObservable();
+  // private currentUserSubject = new BehaviorSubject<User | null>(null);
+  // public currentUser$ = this.currentUserSubject.asObservable();
   
   // Signals for reactive state
   public isAuthenticated = signal(false);
@@ -32,9 +32,7 @@ export class AuthService {
 
   login(credentials: LoginRequest): Observable<AuthResponse> {
     return new Observable(observer => {
-      // Simulate API call - in real app, this would be an HTTP request
       setTimeout(() => {
-        // Mock authentication - in production, validate against backend
         const mockUser: User = {
           id: this.storageService.generateId(),
           username: credentials.username,
@@ -69,7 +67,7 @@ export class AuthService {
   }
 
   private setCurrentUser(user: User | null): void {
-    this.currentUserSubject.next(user);
+    // this.currentUserSubject.next(user);
     this.currentUser.set(user);
     this.isAuthenticated.set(!!user);
     

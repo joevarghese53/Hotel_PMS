@@ -5,10 +5,13 @@
 .kpis .kpi { padding: 12px; display: grid; gap: 6px; text-align: center; }
 .kpis .kpi .label { color: #666; font-size: 12px; }
 .kpis .kpi .value { font-size: 20px; font-weight: 600; }
-.grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; }
+.bottom-section { display: flex; flex-direction: column; gap: 30px; }
 .table-wrapper { overflow: auto; }
-.revenue-grid, .guest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.revenue-grid, .guest-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 10px;}
 .chips { margin-top: 8px; }
+.mat-mdc-card-title { padding: 10px; }
+.mat-mdc-card { padding: 10px; gap: 10px; }
+.metrics { display: flex; gap: 16px; margin-bottom: 16px; }
 
 @media (max-width: 1200px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
