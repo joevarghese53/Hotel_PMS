@@ -1,1 +1,8 @@
-<router-outlet></router-outlet>
+@if (isLoggedIn()) {
+    <router-outlet></router-outlet>
+} @else {
+    <div class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Loading</p>
+    </div>
+}

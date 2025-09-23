@@ -1,25 +1,15 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
 import { RoleGuard } from './guards/role.guard';
-import { DashboardComponent } from './components/dashboard/dashboard.component';
-import { RoomsComponent } from './components/rooms/rooms.component';
-import { ReservationsComponent } from './components/reservations/reservations.component';
-import { GuestsComponent } from './components/guests/guests.component';
-import { BillingComponent } from './components/billing/billing.component';
-import { HousekeepingComponent } from './components/housekeeping/housekeeping.component';
-import { ReportsComponent } from './components/reports/reports.component';
-import { SettingsComponent } from './components/settings/settings.component';
-import { MainLayoutComponent } from './components/layout/main-layout/main-layout.component';
-import { LoginComponent } from './components/login/login.component';
 
 export const routes: Routes = [
   {
     path: 'login',
-    component: LoginComponent
+    loadComponent: () => import('./components/login/login.component').then(m => m.LoginComponent)
   },
   {
     path: '',
-    component: MainLayoutComponent,
+    loadComponent: () => import('./components/layout/main-layout/main-layout.component').then(m => m.MainLayoutComponent),
     canActivate: [AuthGuard],
     children: [
       {
@@ -29,47 +19,47 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
-        component: DashboardComponent
+        loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent)
       },    
       {
         path: 'rooms',
-        component: RoomsComponent,
+        loadComponent: () => import('./components/rooms/rooms.component').then(m => m.RoomsComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin', 'receptionist', 'housekeeping'] }
       },
       {
         path: 'reservations',
-        component: ReservationsComponent,
+        loadComponent: () => import('./components/reservations/reservations.component').then(m => m.ReservationsComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin', 'receptionist'] }
       },
       {
         path: 'guests',
-        component: GuestsComponent,
+        loadComponent: () => import('./components/guests/guests.component').then(m => m.GuestsComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin', 'receptionist'] }
       },
       {
         path: 'billing',
-        component: BillingComponent,
+        loadComponent: () => import('./components/billing/billing.component').then(m => m.BillingComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin', 'receptionist', 'accountant'] }
       },
       {
         path: 'housekeeping',
-        component: HousekeepingComponent,
+        loadComponent: () => import('./components/housekeeping/housekeeping.component').then(m => m.HousekeepingComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin', 'housekeeping'] }
       },
       {
         path: 'reports',
-        component: ReportsComponent,
+        loadComponent: () => import('./components/reports/reports.component').then(m => m.ReportsComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin', 'manager', 'accountant'] }
       },
       {
         path: 'settings',
-        component: SettingsComponent,
+        loadComponent: () => import('./components/settings/settings.component').then(m => m.SettingsComponent),
         canActivate: [RoleGuard],
         data: { roles: ['admin'] }
       }
